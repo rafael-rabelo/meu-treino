@@ -25,8 +25,21 @@ for m in re.finditer(r'<node [^>]*>', x):
 PY
 )
   echo "tap '$1' -> $b"
-  if [ -n "$b" ]; then adb shell input tap $b; else cp ui.xml "$OUT/ui-missing-$(date +%s).xml"; fi
+  if [ -n "$b" ]; then adb shell input tap $b; return 0; fi
+  cp ui.xml "$OUT/ui-missing-$(date +%s).xml"
+  if [ -z "$2" ]; then ensure_app; tap_text "$1" retry; fi
 }
+ensure_app() {  # o emulador às vezes reinicia a interface ("Starting…") e manda o app para trás
+  for k in $(seq 1 24); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q "starting_screen" || break
+    sleep 5
+  done
+  if ! adb shell dumpsys activity activities | grep -q "topResumedActivity.*$PKG"; then
+    echo "app foi para trás: reabrindo"; adb shell am start -W -n $PKG/.MainActivity; sleep 4
+  fi
+}
+sleep 60   # o Wear OS termina de configurar depois do boot
 # espera o Wear OS terminar de iniciar ("Starting…")
 for k in $(seq 1 60); do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
