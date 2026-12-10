@@ -2,7 +2,7 @@
 // 1) Guarda o app no celular para abrir mesmo sem internet.
 // 2) Mostra o treino numa notificação (o Galaxy Watch espelha) e agenda o fim do
 //    descanso aqui, para a vibração chegar mesmo com o celular bloqueado.
-const CACHE = 'meu-treino-v3';
+const CACHE = 'meu-treino-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'parser.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {

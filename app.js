@@ -25,6 +25,11 @@
   let overrides = store.get('overrides', {});
   let sessions = store.get('sessions', []);
   let aliases = store.get('aliases', {});
+  let sync2 = Object.assign({ deletes: [], configDirty: true }, store.get('sync', {}));
+  const saveSync = () => store.set('sync', sync2);
+  // migração: séries antigas sem id
+  sessions.forEach((x) => { if (!x.device) x.device = 'celular'; (x.sets || []).forEach((st, k) => { if (!st.id) { st.id = x.id + '-' + k; x.dirty = true; } }); });
+  const markConfigDirty = () => { sync2.configDirty = true; saveSync(); };
   let active = store.get('active', null);
 
   const saveSessions = () => store.set('sessions', sessions);
@@ -215,7 +220,7 @@
   // ----- execução do treino -----
   function startWorkout(ficha, ti) {
     const begin = () => {
-      const session = { id: uid(), fichaId: ficha.id, period: ficha.period, ti, treinoName: ficha.treinos[ti].name, startedAt: new Date().toISOString(), finishedAt: null, sets: [] };
+      const session = { id: uid(), device: 'celular', dirty: true, fichaId: ficha.id, period: ficha.period, ti, treinoName: ficha.treinos[ti].name, startedAt: new Date().toISOString(), finishedAt: null, sets: [] };
       sessions.push(session); saveSessions();
       active = { sessionId: session.id, fichaId: ficha.id, ti, step: 0, done: {}, used: {} };
       saveActive();
@@ -237,7 +242,7 @@
     const s = sessions.find((x) => x.id === active.sessionId);
     if (s) {
       if (!s.sets.length) sessions = sessions.filter((x) => x !== s);
-      else s.finishedAt = new Date().toISOString();
+      else { s.finishedAt = new Date().toISOString(); s.dirty = true; setTimeout(() => pushLog(), 50); }
       saveSessions();
     }
     active = null; saveActive();
@@ -370,7 +375,8 @@
     const doneSets = (active.done[i] || 0) + 1;
     active.done[i] = doneSets;
     if (s) {
-      s.sets.push({ step: i, key: canon(ex.key), name: ex.name, load: used, loadKg: P.parseLoadKg(used), reps: ex.reps, at: new Date(fromAt || Date.now()).toISOString() });
+      s.dirty = true;
+      s.sets.push({ id: uid(), device: 'celular', step: i, key: canon(ex.key), name: ex.name, load: used, loadKg: P.parseLoadKg(used), reps: ex.reps, at: new Date(fromAt || Date.now()).toISOString() });
       saveSessions();
     }
     const nSets = ex.sets || 1;
@@ -482,10 +488,10 @@
       for (const k of Object.keys(vals)) if (vals[k] !== (o[k] || '')) ov[k] = vals[k];
       const key = ovKey(f, ti, baseEx);
       if (Object.keys(ov).length) overrides[key] = ov; else delete overrides[key];
-      store.set('overrides', overrides);
+      store.set('overrides', overrides); markConfigDirty();
       closeSheet(); render(); toast('Exercício atualizado');
     };
-    $('#eReset').onclick = () => { delete overrides[ovKey(f, ti, baseEx)]; store.set('overrides', overrides); closeSheet(); render(); toast('Valores da planilha restaurados'); };
+    $('#eReset').onclick = () => { delete overrides[ovKey(f, ti, baseEx)]; store.set('overrides', overrides); markConfigDirty(); closeSheet(); render(); toast('Valores da planilha restaurados'); };
   }
 
   // ----- histórico -----
@@ -542,12 +548,13 @@
       if (!g) { g = { step: st.step, name: st.name, sets: [] }; groups.push(g); }
       g.sets.push(st);
     });
-    view.innerHTML = `<p class="sub">${fmtDateFull(s.startedAt)} · ficha ${esc(s.period)}</p>
+    const hrTxt = s.hrAvg ? ` · ♥ média ${Math.round(s.hrAvg)}${s.hrMax ? ' / máx ' + Math.round(s.hrMax) : ''} bpm` : '';
+    view.innerHTML = `<p class="sub">${fmtDateFull(s.startedAt)} · ficha ${esc(s.period)} · ${s.device === 'relogio' ? '⌚ relógio' : '📱 celular'}${hrTxt}</p>
       <div class="card"><table class="data"><tr><th>Exercício</th><th>Séries</th><th>Carga usada</th></tr>
       ${groups.map((g) => `<tr><td>${esc(g.name)}</td><td>${g.sets.length}</td><td>${esc([...new Set(g.sets.map((x) => x.load || '—'))].join(', '))}</td></tr>`).join('')}</table></div>
       <button class="btn ghost block" id="delSes">Apagar este registro</button>`;
     $('#delSes').onclick = () => confirmSheet('Apagar este treino do histórico?', 'Apagar', () => {
-      sessions = sessions.filter((x) => x.id !== s.id); saveSessions(); if (active && active.sessionId === s.id) { active = null; saveActive(); } back();
+      sessions = sessions.filter((x) => x.id !== s.id); saveSessions(); sync2.deletes.push(s.id); saveSync(); pushLog(); if (active && active.sessionId === s.id) { active = null; saveActive(); } back();
     });
   };
 
@@ -595,9 +602,9 @@
     $('#mergeBtn').onclick = () => {
       const other = $('#mergeSel').value;
       if (!other) return;
-      aliases[other] = key; store.set('aliases', aliases); toast('Exercícios juntados'); render();
+      aliases[other] = key; store.set('aliases', aliases); markConfigDirty(); toast('Exercícios juntados'); render();
     };
-    if ($('#unmerge')) $('#unmerge').onclick = () => { mergedFrom.forEach((k) => delete aliases[k]); store.set('aliases', aliases); render(); };
+    if ($('#unmerge')) $('#unmerge').onclick = () => { mergedFrom.forEach((k) => delete aliases[k]); store.set('aliases', aliases); markConfigDirty(); render(); };
   };
 
   // ----- gráfico de linha simples (uma série, com dica ao tocar) -----
@@ -654,10 +661,10 @@
         <p class="muted">Registros, edições e histórico ficam guardados só neste celular. Faça um backup de vez em quando.</p>
         <div class="nav-row"><button class="btn small" id="sExport">Exportar backup</button>
         <label class="btn small" style="text-align:center">Importar backup<input type="file" id="sImport" accept="application/json" hidden></label></div></div>
-      <p class="muted" style="text-align:center">Meu Treino · v3</p>`;
+      <p class="muted" style="text-align:center">Meu Treino · v4</p>`;
     const saveS = () => store.set('settings', settings);
     $('#sTest').onclick = async () => { settings.url = $('#sUrl').value.trim(); saveS(); $('#sStatus').textContent = 'Lendo…'; await sync(true); render(); };
-    $('#sRest').onchange = (e) => { settings.restDefault = Math.max(0, parseInt(e.target.value, 10) || 0); saveS(); };
+    $('#sRest').onchange = (e) => { settings.restDefault = Math.max(0, parseInt(e.target.value, 10) || 0); saveS(); markConfigDirty(); };
     $('#sSound').onchange = (e) => { settings.sound = e.target.checked; saveS(); };
     $('#sVib').onchange = (e) => { settings.vibrate = e.target.checked; saveS(); };
     $('#sNotify').onchange = async (e) => { settings.notify = e.target.checked; saveS(); if (settings.notify) await askNotifyPermission(); $('#nStatus').textContent = notifStatusText(); };
@@ -680,7 +687,7 @@
         const j = JSON.parse(await file.text());
         if (j.app !== 'meu-treino') throw new Error();
         confirmSheet(`Substituir os dados atuais pelo backup de ${fmtDateFull(j.exportedAt)} (${(j.sessions || []).length} treinos)?`, 'Importar', () => {
-          overrides = j.overrides || {}; sessions = j.sessions || []; aliases = j.aliases || {};
+          overrides = j.overrides || {}; sessions = (j.sessions || []).map((x) => Object.assign(x, { dirty: true })); aliases = j.aliases || {}; markConfigDirty();
           store.set('overrides', overrides); saveSessions(); store.set('aliases', aliases); toast('Backup importado'); render();
         });
       } catch (err) { toast('Arquivo de backup inválido'); }
@@ -712,7 +719,9 @@
       else if (prev && prev.id === cur.id && prevSig !== JSON.stringify(cur.treinos)) showBanner('✏️ A treinadora alterou a ficha atual. Os treinos já estão atualizados.');
       else hideBanner();
       store.set('seenFicha', cur.id);
-      if (manual) toast('Ficha atualizada');
+      await pushLog();
+      await pullLog();
+      if (manual) toast('Ficha e registros atualizados');
       const top = stack[stack.length - 1].name;
       if (top !== 'workout' && $('#sheet').hidden) render();
     } catch (e) {
@@ -722,6 +731,50 @@
     } finally {
       syncing = false; $('#syncBtn').classList.remove('spin');
     }
+  }
+
+  // ---------- registros compartilhados (planilha "Meu Treino — registros") ----------
+  function scriptKey() { try { return new URL(settings.url).searchParams.get('key') || ''; } catch (e) { return ''; } }
+  let pushing = false;
+  async function pushLog() {
+    if (!settings.url || pushing) return;
+    const dirty = sessions.filter((x) => x.dirty && x.sets && x.sets.length);
+    if (!dirty.length && !sync2.deletes.length && !sync2.configDirty) return;
+    pushing = true;
+    try {
+      const body = { key: scriptKey(), sessions: dirty.map((x) => { const c = Object.assign({}, x); delete c.dirty; return c; }), deleteSessions: sync2.deletes.slice() };
+      if (sync2.configDirty) body.config = { overrides, aliases, restDefault: settings.restDefault };
+      const r = await fetch(settings.url.split('?')[0], { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      dirty.forEach((x) => { x.dirty = false; });
+      sync2.deletes = sync2.deletes.filter((id) => !body.deleteSessions.includes(id));
+      if (body.config) sync2.configDirty = false;
+      saveSessions(); saveSync();
+    } catch (e) { /* tenta de novo na próxima vez */ } finally { pushing = false; }
+  }
+  async function pullLog() {
+    if (!settings.url) return;
+    try {
+      const u = new URL(settings.url); u.searchParams.set('mode', 'log'); u.searchParams.set('t', Date.now());
+      const j = await (await fetch(u.toString(), { cache: 'no-store' })).json();
+      if (!j || !j.sessions) return;
+      let changed = false;
+      const byId = new Map(sessions.map((x) => [x.id, x]));
+      j.sessions.forEach((rs) => {
+        if (sync2.deletes.includes(rs.id)) return;
+        const loc = byId.get(rs.id);
+        if (!loc) { rs.dirty = false; rs.finishedAt = rs.finishedAt || null; sessions.push(rs); changed = true; return; }
+        const have = new Set(loc.sets.map((x) => x.id));
+        rs.sets.forEach((st) => { if (!have.has(st.id)) { loc.sets.push(st); changed = true; } });
+        ['finishedAt', 'hrAvg', 'hrMax'].forEach((k) => { if (!loc[k] && rs[k]) { loc[k] = rs[k]; changed = true; } });
+      });
+      if (changed) {
+        sessions.sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)));
+        sessions.forEach((x) => x.sets.sort((a, b) => String(a.at).localeCompare(String(b.at))));
+        saveSessions();
+      }
+    } catch (e) { /* sem conexão: fica para depois */ }
   }
 
   function showBanner(html, warn) { const b = $('#banner'); b.innerHTML = html; b.className = 'banner' + (warn ? ' warn' : ''); b.hidden = false; b.onclick = hideBanner; }
