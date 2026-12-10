@@ -56,11 +56,11 @@ val Card = Color(0xFF262A33)
 fun App(vm: WorkoutVm, ambient: Boolean, onStart: (Int) -> Unit) {
     MaterialTheme(colors = Colors(primary = Accent, secondary = Good, background = Color.Black)) {
         Scaffold(timeText = { if (!ambient) TimeText() }) {
-            @Suppress("UNUSED_VARIABLE") val v = vm.version  // observa mudanças internas
+            val v = vm.version  // muda a cada série/ajuste: força redesenhar as telas
             when (vm.screen) {
                 Screen.Home -> HomeScreen(vm, onStart)
-                Screen.Workout -> if (vm.timer != null) TimerScreen(vm, ambient) else StepScreen(vm, ambient)
-                Screen.Menu -> MenuScreen(vm)
+                Screen.Workout -> if (vm.timer != null) TimerScreen(vm, ambient) else StepScreen(vm, ambient, v)
+                Screen.Menu -> MenuScreen(vm, v)
                 Screen.Done -> DoneScreen(vm)
             }
         }
@@ -125,7 +125,7 @@ fun HomeScreen(vm: WorkoutVm, onStart: (Int) -> Unit) {
 
 // ---------------- Exercício atual ----------------
 @Composable
-fun StepScreen(vm: WorkoutVm, ambient: Boolean) {
+fun StepScreen(vm: WorkoutVm, ambient: Boolean, @Suppress("UNUSED_PARAMETER") version: Int) {
     val a = vm.active ?: return
     val steps = vm.steps()
     if (steps.isEmpty()) return
@@ -263,20 +263,20 @@ fun TimerScreen(vm: WorkoutVm, ambient: Boolean) {
 
 // ---------------- Menu ----------------
 @Composable
-fun MenuScreen(vm: WorkoutVm) {
+fun MenuScreen(vm: WorkoutVm, @Suppress("UNUSED_PARAMETER") version: Int) {
     val a = vm.active
     val state = rememberScalingLazyListState()
     ScalingLazyColumn(state = state, modifier = Modifier.fillMaxSize()) {
         item { ListHeader { Text(vm.treinoName()) } }
         if (a != null) {
             item { Chip(onClick = { vm.screen = Screen.Workout }, label = { Text("Voltar ao exercício") }, modifier = Modifier.fillMaxWidth()) }
-            item { Chip(onClick = { vm.go(a.step + 1) }, label = { Text("Pular para o próximo") }, colors = ChipDefaults.secondaryChipColors(), modifier = Modifier.fillMaxWidth()) }
-            item { Chip(onClick = { vm.go(a.step - 1) }, label = { Text("Voltar ao anterior") }, colors = ChipDefaults.secondaryChipColors(), modifier = Modifier.fillMaxWidth()) }
             item {
                 Chip(onClick = { vm.finish() }, label = { Text("Encerrar e salvar") },
                     secondaryLabel = { Text("${a.sets.size} séries registradas") },
                     colors = ChipDefaults.primaryChipColors(backgroundColor = Good), modifier = Modifier.fillMaxWidth())
             }
+            item { Chip(onClick = { vm.go(a.step + 1) }, label = { Text("Pular para o próximo") }, colors = ChipDefaults.secondaryChipColors(), modifier = Modifier.fillMaxWidth()) }
+            item { Chip(onClick = { vm.go(a.step - 1) }, label = { Text("Voltar ao anterior") }, colors = ChipDefaults.secondaryChipColors(), modifier = Modifier.fillMaxWidth()) }
             item { Chip(onClick = { vm.discard() }, label = { Text("Descartar treino") }, colors = ChipDefaults.childChipColors(), modifier = Modifier.fillMaxWidth()) }
         }
     }

@@ -42,7 +42,8 @@ done
 adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3
 shot 01-inicio
 tap_text "Hoje"; shot 02-aquecimento
-tap_text "✓"; sleep 1; tap_text "✓"; shot 03-exercicio1
+tap_text "✓"; shot 02b-mobilidade
+tap_text "✓"; shot 03-exercicio1
 tap_text "+"; tap_text "+"; shot 04-carga-ajustada
 tap_text "✓"; shot 05-descanso
 tap_text "»"; shot 06-serie2
@@ -53,5 +54,7 @@ tap_text "✓"; shot 10-descanso-rodada
 tap_text "»"; shot 11-rodada2
 tap_text "⋯"; tap_text "Encerrar"; sleep 4; shot 12-fim
 tap_text "OK"; sleep 3; shot 13-inicio-depois
+# toca de novo para conferir o rodízio (deve sugerir o Treino 2) e a carga lembrada
+adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity; sleep 6; shot 14-reaberto
 adb logcat -d -t 400 | grep -iE "meutreino|AndroidRuntime|FATAL" > $OUT/logcat.txt || true
 echo done
