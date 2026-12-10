@@ -1,0 +1,5 @@
+mock on 8080
+2026-12-10T10:00:45.100Z GET ?key=TESTE&mode=watch&t=1796896844427 
+2026-12-10T10:01:45.228Z POST  {"key":"TESTE","sessions":[{"id":"74c6d379-470","device":"relogio","fichaId":"f0:ate 31\/01","period":"Até 31\/01","ti":0,"treinoName":"Treino 1","startedAt":"2026-12-10T10:00:54.236171Z","finishedAt":"2026-12-10T10:01:44.586818Z","hrAvg":100,"hrMax":150,"sets":[{"id":"74fecd1c-a65","step":2,"key":"supino com halteres","name":"Supino com halteres","load":"14 kg","loadKg":14,"reps":"10","at":"2026-
+2026-12-10T10:01:45.729Z GET ?key=TESTE&mode=watch&t=1796896905095 
+2026-12-10T10:01:58.247Z GET ?key=TESTE&mode=watch&t=1796896917610 

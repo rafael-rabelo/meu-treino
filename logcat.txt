@@ -1,0 +1,35 @@
+12-10 10:01:50.259  4164  4164 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-10 10:01:50.261  4164  4164 I AndroidRuntime: Using default boot image
+12-10 10:01:50.261  4164  4164 I AndroidRuntime: Leaving lock profiling enabled
+12-10 10:01:50.336  4164  4164 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-10 10:01:51.357  4164  4164 D AndroidRuntime: Shutting down VM
+12-10 10:01:56.868   462  1765 I ActivityManager: Force stopping br.rabelo.meutreino appid=10088 user=0: from pid 4230
+12-10 10:01:56.869   462  1765 I ActivityManager: Killing 3499:br.rabelo.meutreino/u0a88 (adj 0): stop br.rabelo.meutreino due to from pid 4230
+12-10 10:01:56.873   462  1765 W ActivityTaskManager: Force removing ActivityRecord{5c3ceb3 u0 br.rabelo.meutreino/.MainActivity} t7 f}}: app died, no saved state
+12-10 10:01:56.878   462  1765 W InputManager-JNI: Input channel object '2de756 br.rabelo.meutreino/br.rabelo.meutreino.MainActivity (client)' was disposed without first being removed with the input manager!
+12-10 10:01:56.898   462   752 V ActivityManager: Got obituary of 3499:br.rabelo.meutreino
+12-10 10:01:56.900   885   885 D CarrierSvcBindHelper: onHandleForceStop: [br.rabelo.meutreino]
+12-10 10:01:56.946   462  1765 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=br.rabelo.meutreino/.MainActivity} from uid 2000
+12-10 10:01:56.962   684   684 D SysUI   : [TaskStackChangeHelperV19]onTaskMovedToFront: topActivity=ComponentInfo{br.rabelo.meutreino/br.rabelo.meutreino.MainActivity}
+12-10 10:01:56.966   462  1811 D CoreBackPreview: Window{d561a4b u0 Splash Screen br.rabelo.meutreino}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7ea1027, mPriority=0}
+12-10 10:01:56.985   462   492 I ActivityManager: Start proc 4241:br.rabelo.meutreino/u0a88 for next-top-activity {br.rabelo.meutreino/br.rabelo.meutreino.MainActivity}
+12-10 10:01:56.999  4241  4241 W abelo.meutreino: Unexpected CPU variant for x86: x86_64.
+12-10 10:01:56.999  4241  4241 W abelo.meutreino: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-10 10:01:57.021  4241  4241 W ziparchive: Unable to open '/data/app/~~DmRGP4qppl47gVkui1URHg==/br.rabelo.meutreino-csHfHJA1QJcApRifuAs8mA==/base.dm': No such file or directory
+12-10 10:01:57.021  4241  4241 W ziparchive: Unable to open '/data/app/~~DmRGP4qppl47gVkui1URHg==/br.rabelo.meutreino-csHfHJA1QJcApRifuAs8mA==/base.dm': No such file or directory
+12-10 10:01:57.095   684   740 W SysUI   : [RecentTasksLauncherRepo]getRecentApps matched with a Launcher Activity in the task TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=br.rabelo.meutreino/.MainActivity } baseActivity=ComponentInfo{br.rabelo.meutreino/br.rabelo.meutreino.MainActivity} topActivity=ComponentInfo{br.rabelo.meutreino/br.rabelo.meutreino.MainActivity} origActivity=null realActivity=ComponentInfo{br.rabelo.meutreino/br.rabelo.meutreino.MainActivity} numActivities=1 lastActiveTime=168239 supportsSplitScreenMultiWindow=false supportsMultiWindow=false resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c8e8123} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=0 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{817d620 br.rabelo.meutreino.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden} == ActivityLauncherApp(label=Meu Treino, info=android.content.pm.LauncherActivityInfo@baf8ce1, iconSupplier=dgr@db1ba06)
+12-10 10:01:57.102  4241  4241 V GraphicsEnvironment: ANGLE Developer option for 'br.rabelo.meutreino' set to: 'default'
+12-10 10:01:57.102  4241  4241 V GraphicsEnvironment: ANGLE GameManagerService for br.rabelo.meutreino: false
+12-10 10:01:57.197   462  1818 D CoreBackPreview: Window{e62ae07 u0 br.rabelo.meutreino/br.rabelo.meutreino.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@573ad5d, mPriority=0}
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Common causes for lock verification issues are non-optimized dex code
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: and incorrect proguard optimizations.
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-10 10:01:57.320  4241  4241 W abelo.meutreino: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-10 10:01:57.619   462   480 W ziparchive: Unable to open '/data/app/~~DmRGP4qppl47gVkui1URHg==/br.rabelo.meutreino-csHfHJA1QJcApRifuAs8mA==/base.dm': No such file or directory
+12-10 10:01:57.620   462   480 I ActivityTaskManager: Displayed br.rabelo.meutreino/.MainActivity: +669ms
+12-10 10:01:57.634   462  1818 D CoreBackPreview: Window{d561a4b u0 Splash Screen br.rabelo.meutreino EXITING}: Setting back callback null
+12-10 10:01:57.634   462   752 W InputManager-JNI: Input channel object 'd561a4b Splash Screen br.rabelo.meutreino (client)' was disposed without first being removed with the input manager!
+12-10 10:02:02.758  4241  4285 D ProfileInstaller: Skipping profile installation for br.rabelo.meutreino
