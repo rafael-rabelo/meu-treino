@@ -27,8 +27,20 @@ PY
   echo "tap '$1' -> $b"
   if [ -n "$b" ]; then adb shell input tap $b; else cp ui.xml "$OUT/ui-missing-$(date +%s).xml"; fi
 }
-adb shell am start -n $PKG/.MainActivity --es url "http://10.0.2.2:8080/exec?key=TESTE"
-sleep 6; shot 01-inicio
+# espera o Wear OS terminar de iniciar ("Starting…")
+for k in $(seq 1 60); do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  if ! adb shell cat /sdcard/ui.xml | grep -q "starting_screen"; then echo "sysui pronto ($k)"; break; fi
+  sleep 5
+done
+shot 00-antes
+for k in 1 2 3; do
+  adb shell am start -W -n $PKG/.MainActivity --es url "http://10.0.2.2:8080/exec?key=TESTE"
+  sleep 6
+  if adb shell dumpsys activity activities | grep -q "topResumedActivity.*$PKG"; then echo "app na frente"; break; fi
+done
+adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3
+shot 01-inicio
 tap_text "Hoje"; shot 02-aquecimento
 tap_text "✓"; sleep 1; tap_text "✓"; shot 03-exercicio1
 tap_text "+"; tap_text "+"; shot 04-carga-ajustada
