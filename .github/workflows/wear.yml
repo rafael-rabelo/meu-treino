@@ -62,7 +62,15 @@ jobs:
           script: bash test-wear/run-emulator.sh
       - name: Registro do servidor
         if: always()
-        run: cp mock.log shots/ || true
+        run: cp mock.log shots/ || true; cat mock.log || true
+      - name: Guardar telas no branch telas-ci
+        if: always()
+        run: |
+          cd shots
+          git init -q -b telas-ci
+          git config user.name ci; git config user.email ci@example.com
+          git add -A && git commit -qm "telas do run ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" telas-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
