@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,15 +23,21 @@ enum class Screen { Home, Workout, Menu, Done }
 
 data class TimerState(val kind: String, val endAt: Long, val total: Int, val label: String)
 
+/** Estado do treino em andamento. Tudo observável pelo Compose (a tela redesenha sozinha a cada mudança). */
 class Active(
     val sessionId: String,
     val ti: Int,
     val startedAt: String,
-    var step: Int,
-    val done: IntArray,
-    val used: Array<String?>,
-    val sets: MutableList<SetLog>,
+    step0: Int,
+    done0: List<Int>,
+    used0: List<String?>,
+    sets0: List<SetLog>,
 ) {
+    var step by mutableIntStateOf(step0)
+    val done: SnapshotStateList<Int> = mutableStateListOf<Int>().apply { addAll(done0) }
+    val used: SnapshotStateList<String?> = mutableStateListOf<String?>().apply { addAll(used0) }
+    val sets: SnapshotStateList<SetLog> = mutableStateListOf<SetLog>().apply { addAll(sets0) }
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("sessionId", sessionId); put("ti", ti); put("startedAt", startedAt); put("step", step)
         put("done", JSONArray(done.toList()))
@@ -42,9 +50,9 @@ class Active(
             val d = o.getJSONArray("done"); val u = o.getJSONArray("used")
             return Active(
                 o.getString("sessionId"), o.getInt("ti"), o.getString("startedAt"), o.getInt("step"),
-                IntArray(n) { if (it < d.length()) d.getInt(it) else 0 },
-                Array(n) { if (it < u.length() && !u.isNull(it)) u.getString(it) else null },
-                o.getJSONArray("sets").objects().map { SetLog.fromJson(it) }.toMutableList(),
+                List(n) { if (it < d.length()) d.getInt(it) else 0 },
+                List(n) { if (it < u.length() && !u.isNull(it)) u.getString(it) else null },
+                o.getJSONArray("sets").objects().map { SetLog.fromJson(it) },
             )
         }
     }
@@ -100,7 +108,7 @@ class WorkoutVm(app: Application) : AndroidViewModel(app) {
     fun start(ti: Int) {
         val t = ficha()?.treinos?.getOrNull(ti) ?: return
         val n = stepsOf(t).size
-        active = Active(UUID.randomUUID().toString().take(12), ti, Instant.now().toString(), 0, IntArray(n), arrayOfNulls(n), mutableListOf())
+        active = Active(UUID.randomUUID().toString().take(12), ti, Instant.now().toString(), 0, List(n) { 0 }, List(n) { null }, emptyList())
         HeartRate.reset()
         timer = null
         screen = Screen.Workout
