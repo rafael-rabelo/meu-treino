@@ -2,7 +2,7 @@ name: App do relógio (Wear OS)
 
 on:
   push:
-    paths: ['wear/**', '.github/workflows/wear.yml']
+    paths: ['wear/**', 'test-wear/**', 'apps-script/**', 'parser.js', '.github/workflows/wear.yml']
   workflow_dispatch:
 
 permissions:
@@ -35,3 +35,36 @@ jobs:
         run: |
           gh release delete relogio --yes --cleanup-tag || true
           gh release create relogio meu-treino-relogio.apk --title "App do relógio (build ${{ github.run_number }})" --notes "Instale no Galaxy Watch com: adb install -r meu-treino-relogio.apk" --latest=false
+
+  teste-emulador:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: meu-treino-relogio
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Servidor de demonstração
+        run: nohup node test-wear/mockserver.js > mock.log 2>&1 &
+      - name: Emulador Wear OS
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: android-wear
+          arch: x86_64
+          profile: wearos_large_round
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash test-wear/run-emulator.sh
+      - name: Registro do servidor
+        if: always()
+        run: cp mock.log shots/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-emulador
+          path: shots

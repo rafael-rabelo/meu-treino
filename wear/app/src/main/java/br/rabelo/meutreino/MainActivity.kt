@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
     /** Configuração pelo computador: adb shell am start -n br.rabelo.meutreino/.MainActivity --es url "…" */
     private fun handleSetup(i: Intent?) {
         val url = i?.getStringExtra("url") ?: return
-        if (url.startsWith("https://script.google.com/")) {
+        if (url.startsWith("https://script.google.com/") || url.startsWith("http://10.0.2.2:")) {
             vm.setUrl(url)
             Toast.makeText(this, "Endereço configurado ✓", Toast.LENGTH_LONG).show()
         }
